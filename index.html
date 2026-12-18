@@ -505,6 +505,59 @@
     font-size: 8px;
     line-height: 1;
   }
+  .search-clear {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: none;
+    background: #E2E8F0;
+    color: #475569;
+    font-size: 13px;
+    font-weight: 800;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    line-height: 1;
+  }
+  .search-clear.show { display: inline-flex; }
+  .search-input { padding-right: 38px; }
+  .empty-box {
+    display: none;
+    text-align: center;
+    padding: 40px 16px;
+    background: #FFFFFF;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    margin-bottom: 16px;
+  }
+  .empty-box p {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--sub);
+    margin: 0 0 12px 0;
+  }
+  .empty-reset-btn {
+    border: none;
+    background: var(--lime);
+    color: #0F172A;
+    font-size: 13px;
+    font-weight: 800;
+    padding: 9px 16px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .ref-promo {
+    font-size: 11px;
+    font-weight: 700;
+    color: #C7F549;
+    text-align: center;
+    margin-bottom: 4px;
+  }
 </style>
 </head>
 <body>
@@ -530,6 +583,7 @@
   <div class="search-wrap">
     <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <input type="search" class="search-input" id="searchInput" placeholder="장비 이름 검색 (예: 슬릭DX, 거치대, 헬멧, 보조배터리)">
+    <button type="button" class="search-clear" id="clearSearchBtn" aria-label="검색어 지우기">×</button>
   </div>
 
   <div class="tabs" id="catTabs">
@@ -774,9 +828,15 @@
       </div>
     </article>
   </main>
+
+  <div class="empty-box" id="emptyBox">
+    <p>찾으시는 장비가 검색되지 않았어요 😅</p>
+    <button type="button" class="empty-reset-btn" id="emptyResetBtn">전체 21종 다시 보기</button>
+  </div>
 </div>
 
 <div class="ref-bar">
+  <div class="ref-promo">🎁 신규 시작 시 코드 입력하면 첫 배달 혜택! (터치 시 복사)</div>
   <div class="ref-note">※ 추천인 혜택은 각 플랫폼의 이벤트 및 지급 조건에 따라 달라질 수 있으며, 추천인에게도 혜택이 제공될 수 있습니다.</div>
   <div class="ref-inner">
     <div class="ref-pill" data-label="배민" data-code="asw2952">배민 추천 <b>asw2952</b></div>
@@ -834,13 +894,18 @@ let searchTerm = "";
 function applyFilter() {
   const q = searchTerm.trim().toLowerCase();
   const cards = document.querySelectorAll("#productGrid .card");
+  let shown = 0;
   cards.forEach(card => {
     const okCat = currentCat === "전체"
       || (currentCat === "__starter__" && card.dataset.starter === "1")
       || card.dataset.cat === currentCat;
     const okQ = !q || (card.dataset.search || "").includes(q);
-    card.style.display = (okCat && okQ) ? "" : "none";
+    const visible = okCat && okQ;
+    card.style.display = visible ? "" : "none";
+    if (visible) shown++;
   });
+  document.getElementById("emptyBox").style.display = shown === 0 ? "block" : "none";
+  document.getElementById("clearSearchBtn").classList.toggle("show", searchTerm.length > 0);
 }
 
 function selectTab(cat) {
@@ -909,6 +974,21 @@ window.addEventListener("scroll", () => {
 }, { passive: true });
 topBtn.addEventListener("click", () => {
   window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+document.getElementById("clearSearchBtn").addEventListener("click", () => {
+  const inp = document.getElementById("searchInput");
+  inp.value = "";
+  searchTerm = "";
+  applyFilter();
+  inp.focus();
+});
+
+document.getElementById("emptyResetBtn").addEventListener("click", () => {
+  const inp = document.getElementById("searchInput");
+  inp.value = "";
+  searchTerm = "";
+  selectTab("전체");
 });
 </script>
 </body>
