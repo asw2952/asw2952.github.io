@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="apple-touch-icon" href="favicon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://asw2952.github.io/">
+  <meta property="og:title" content="퇴근했엉 장비 스토어 | 실사용 배달 장비 21종">
+  <meta property="og:description" content="전기자전거(슬릭DX)부터 배달통·헬멧·방한용품까지! 직접 타며 정착한 실사용 장비 21종 모아보기">
+  <meta property="og:image" content="https://asw2952.github.io/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
   <title>퇴근했엉 장비 스토어</title>
 <style>
   :root {
@@ -444,6 +450,34 @@
   .btn-cancel { background: var(--soft); color: var(--sub); }
   .btn-del { background: #FEE2E2; color: var(--danger); max-width: 84px; }
   .empty { grid-column: 1 / -1; text-align: center; padding: 48px 16px; color: var(--sub); font-size: 14px; }
+  .top-btn {
+    position: fixed;
+    right: 16px;
+    bottom: calc(134px + env(safe-area-inset-bottom, 0px));
+    z-index: 25;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1px solid rgba(199, 245, 73, 0.45);
+    background: #0F172A;
+    color: #C7F549;
+    font-size: 18px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.25);
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(10px);
+    transition: opacity .2s ease, transform .2s ease;
+  }
+  .top-btn.show {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
 </style>
 </head>
 <body>
@@ -723,6 +757,7 @@
   </div>
 </div>
 
+<button type="button" class="top-btn" id="topBtn" aria-label="맨 위로">↑</button>
 <div class="toast" id="toast"></div>
 
 <div class="modal-bg" id="modalBg">
@@ -839,6 +874,14 @@ document.querySelectorAll(".ref-pill").forEach(pill => {
       showToast(label + " 코드(" + code + ")를 길게 눌러 복사해 주세요!");
     }
   });
+});
+
+const topBtn = document.getElementById("topBtn");
+window.addEventListener("scroll", () => {
+  topBtn.classList.toggle("show", window.scrollY > 240);
+}, { passive: true });
+topBtn.addEventListener("click", () => {
+  window.scrollTo({ top: 0, behavior: "smooth" });
 });
 </script>
 </body>
