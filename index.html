@@ -15,11 +15,11 @@
   <link rel="apple-touch-icon" href="favicon.png">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://asw2952.github.io/">
-  <meta property="og:title" content="퇴근했엉 장비 스토어 | 실사용 배달 장비 21종">
+  <meta property="og:title" content="퇴근했엉의 실사용 장비 | 배달 장비 21종">
   <meta property="og:description" content="전기자전거(슬릭DX)부터 배달통·헬멧·방한용품까지! 직접 타며 정착한 실사용 장비 21종 모아보기">
   <meta property="og:image" content="https://asw2952.github.io/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
-  <title>퇴근했엉 장비 스토어</title>
+  <title>퇴근했엉의 실사용 장비</title>
 <style>
   :root {
     --bg: #F5F7FA;
@@ -576,8 +576,8 @@
 <div class="wrap">
   <header class="header">
     <div>
-      <div class="brand-title">퇴근했엉 장비 스토어</div>
-      <div class="brand-sub" id="subSummary">전기자전거 배달 실사용 21종 링크 모음</div>
+      <div class="brand-title">퇴근했엉의 실사용 장비</div>
+      <div class="brand-sub" id="subSummary">전기자전거 배달 21종 링크 모음</div>
     </div>
     <a class="yt-link-btn" href="https://www.youtube.com/@%ED%87%B4%EA%B7%BC%ED%96%88%EC%97%89" target="_blank" rel="noopener noreferrer"><span class="yt-dot">▶</span>유튜브</a>
   </header>
@@ -904,14 +904,14 @@ let currentCat = "전체";
 let searchTerm = "";
 
 function applyFilter() {
-  const q = searchTerm.trim().toLowerCase();
+  const q = searchTerm.trim().toLowerCase().replace(/\s+/g, "");
   const cards = document.querySelectorAll("#productGrid .card");
   let shown = 0;
   cards.forEach(card => {
     const okCat = currentCat === "전체"
       || (currentCat === "__starter__" && card.dataset.starter === "1")
       || card.dataset.cat === currentCat;
-    const okQ = !q || (card.dataset.search || "").includes(q);
+    const okQ = !q || (card.dataset.search || "").toLowerCase().replace(/\s+/g, "").includes(q);
     const visible = okCat && okQ;
     card.style.display = visible ? "" : "none";
     if (visible) shown++;
