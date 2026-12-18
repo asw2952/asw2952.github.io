@@ -570,6 +570,73 @@
     text-align: center;
     margin-bottom: 4px;
   }
+
+  .ref-head {
+    max-width: 1040px;
+    margin: 0 auto 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .ref-head .ref-promo {
+    margin: 0;
+    padding: 0 54px;
+  }
+  .ref-collapse-btn {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    height: 24px;
+    padding: 0 9px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.85);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .ref-bar.collapsed {
+    display: none;
+  }
+  .ref-expand-pill {
+    position: fixed;
+    left: 50%;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    z-index: 22;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(199, 245, 73, 0.45);
+    background: rgba(15, 23, 42, 0.94);
+    backdrop-filter: blur(8px);
+    color: #fff;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.28);
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .ref-expand-pill.show {
+    display: inline-flex;
+  }
+  body.ref-collapsed {
+    padding-bottom: 72px;
+  }
+  body.ref-collapsed .top-btn {
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  }
 </style>
 </head>
 <body>
@@ -847,14 +914,18 @@
   </div>
 </div>
 
-<div class="ref-bar">
-  <div class="ref-promo">🎁 신규 시작 시 코드 입력하면 첫 배달 혜택! (터치 시 복사)</div>
+<div class="ref-bar" id="refBar">
+  <div class="ref-head">
+    <div class="ref-promo">🎁 신규 시작 시 코드 입력하면 첫 배달 혜택! (터치 시 복사)</div>
+    <button type="button" class="ref-collapse-btn" id="refCollapseBtn" aria-label="추천인 바 접기">접기 ▾</button>
+  </div>
   <div class="ref-note">※ 추천인 혜택은 각 플랫폼의 이벤트 및 지급 조건에 따라 달라질 수 있으며, 추천인에게도 혜택이 제공될 수 있습니다.</div>
   <div class="ref-inner">
     <div class="ref-pill" data-label="배민" data-code="asw2952">배민 추천 <b>asw2952</b></div>
     <div class="ref-pill" data-label="쿠팡" data-code="1CAK9WG6">쿠팡 추천 <b>1CAK9WG6</b></div>
   </div>
 </div>
+<button type="button" class="ref-expand-pill" id="refExpandBtn" aria-label="추천인 코드 펼치기">🎁 추천인 코드 ▴</button>
 
 <button type="button" class="top-btn" id="topBtn" aria-label="맨 위로">↑</button>
 <div class="toast" id="toast"></div>
@@ -1016,6 +1087,19 @@ document.addEventListener("click", (e) => {
 });
 
 
+
+const refBarEl = document.getElementById("refBar");
+const refCollapseBtn = document.getElementById("refCollapseBtn");
+const refExpandBtn = document.getElementById("refExpandBtn");
+function setRefCollapsed(collapsed) {
+  refBarEl.classList.toggle("collapsed", collapsed);
+  refExpandBtn.classList.toggle("show", collapsed);
+  document.body.classList.toggle("ref-collapsed", collapsed);
+}
+if (refCollapseBtn && refExpandBtn) {
+  refCollapseBtn.addEventListener("click", () => setRefCollapsed(true));
+  refExpandBtn.addEventListener("click", () => setRefCollapsed(false));
+}
 </script>
 </body>
 </html>
