@@ -558,54 +558,6 @@
     text-align: center;
     margin-bottom: 4px;
   }
-  .contact-footer {
-    text-align: center;
-    padding: 16px 12px 24px;
-    margin-top: 8px;
-    border-top: 1px solid var(--line);
-    color: var(--sub);
-    font-size: 12px;
-    line-height: 1.6;
-  }
-  .contact-mail-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    margin-top: 6px;
-    padding: 6px 12px;
-    border-radius: 999px;
-    border: 1px solid var(--line);
-    background: #FFFFFF;
-    color: var(--ink);
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-    text-decoration: none;
-  }
-  .footer-btns {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 8px;
-  }
-  .footer-btns .contact-mail-btn {
-    margin-top: 0;
-  }
-  .share-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 6px 12px;
-    border-radius: 999px;
-    border: 1px solid #B7EE2F;
-    background: var(--lime);
-    color: #0F172A;
-    font-size: 12px;
-    font-weight: 800;
-    cursor: pointer;
-  }
 </style>
 </head>
 <body>
@@ -890,13 +842,6 @@
     <div class="ref-pill" data-label="배민" data-code="asw2952">배민 추천 <b>asw2952</b></div>
     <div class="ref-pill" data-label="쿠팡" data-code="1CAK9WG6">쿠팡 추천 <b>1CAK9WG6</b></div>
   </div>
-  <footer class="contact-footer">
-    <div>퇴근했엉 · 전기자전거 배달 브이로그</div>
-    <div class="footer-btns">
-      <button type="button" class="contact-mail-btn" id="copyMailBtn">📧 문의: asw2952@naver.com</button>
-      <button type="button" class="share-btn" id="sharePageBtn">🔗 공유하기</button>
-    </div>
-  </footer>
 </div>
 
 <button type="button" class="top-btn" id="topBtn" aria-label="맨 위로">↑</button>
@@ -1046,26 +991,7 @@ document.getElementById("emptyResetBtn").addEventListener("click", () => {
   selectTab("전체");
 });
 
-document.getElementById("copyMailBtn").addEventListener("click", () => {
-  copyText("asw2952@naver.com", "문의 메일 주소 (asw2952@naver.com)");
-});
 
-document.getElementById("sharePageBtn").addEventListener("click", async () => {
-  const url = "https://asw2952.github.io/";
-  if (navigator.share) {
-    try {
-      await navigator.share({
-        title: "퇴근했엉 · 전기자전거 배달 장비 스토어",
-        text: "직접 쓰고 검증한 전기자전거 배달 장비 모음!",
-        url
-      });
-      return;
-    } catch (e) {
-      if (e && e.name === "AbortError") return;
-    }
-  }
-  copyText(url, "페이지 주소");
-});
 </script>
 </body>
 </html>
