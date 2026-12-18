@@ -1,0 +1,838 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="favicon.png">
+  <title>퇴근했엉 장비 스토어</title>
+<style>
+  :root {
+    --bg: #F5F7FA;
+    --card: #FFFFFF;
+    --text: #0F172A;
+    --sub: #64748B;
+    --line: #E2E8F0;
+    --soft: #F1F5F9;
+    --blue: #4D7C0F;
+    --blue-bg: #ECFCCB;
+    --lime: #C7F549;
+    --dark: #0E1117;
+    --cyan: #C7F549;
+    --danger: #DC2626;
+    --ok: #16A34A;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.4;
+    padding-bottom: calc(128px + env(safe-area-inset-bottom));
+  }
+  .wrap {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 16px 14px 0;
+  }
+  .header {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 16px;
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .brand-title {
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  .brand-sub {
+    font-size: 12.5px;
+    color: var(--sub);
+    margin-top: 3px;
+  }
+  .edit-toggle {
+    min-height: 44px;
+    padding: 0 14px;
+    border: none;
+    border-radius: 12px;
+    background: var(--lime);
+    color: var(--dark);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .edit-toggle.active {
+    background: var(--dark);
+    color: #fff;
+  }
+  .starter-tip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 9px 12px;
+    margin-bottom: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+  .starter-tip b { color: #0F172A; font-weight: 800; }
+  .starter-tip-btn {
+    flex-shrink: 0;
+    background: var(--lime);
+    color: #0F172A;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 4px 8px;
+    border-radius: 999px;
+  }
+  .ref-pill {
+    cursor: pointer;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  .ref-pill:active { transform: scale(0.97); }
+  .disclosure {
+    margin: 0 0 12px;
+    padding: 9px 12px;
+    border-radius: 12px;
+    background: #F8FAFC;
+    border: 1px solid #C7F549;
+    color: #475569;
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.45;
+    letter-spacing: -0.01em;
+    word-break: keep-all;
+  }
+  .search-wrap {
+    position: relative;
+    margin-bottom: 12px;
+  }
+  .search-input {
+    width: 100%;
+    height: 46px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    padding: 0 14px 0 40px;
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--text);
+    outline: none;
+  }
+  .search-input:focus { border-color: var(--blue); }
+  .search-icon {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 18px;
+    height: 18px;
+    color: var(--sub);
+    pointer-events: none;
+  }
+  .tabs {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    margin-bottom: 12px;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    min-height: 40px;
+    padding: 0 14px;
+    border-radius: 12px;
+    border: none;
+    background: #E2E8F0;
+    color: #475569;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .tab.active {
+    background: var(--lime);
+    color: var(--dark);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+  }
+  @media (min-width: 680px) {
+    .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  }
+  @media (min-width: 960px) {
+    .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  .card {
+    background: var(--card);
+    border-radius: 18px;
+    padding: 11px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+  }
+  .thumb {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: 12px;
+    background: var(--soft);
+    border: 1px solid var(--line);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 9px;
+    color: #94A3B8;
+    font-size: 11.5px;
+    font-weight: 600;
+    gap: 6px;
+  }
+  .badge-best {
+    position: absolute;
+    top: 7px;
+    left: 7px;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: #0F172A;
+    color: #C7F549;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+  }
+  .thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .tag {
+    display: inline-block;
+    align-self: flex-start;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--blue);
+    background: var(--blue-bg);
+    padding: 3px 7px;
+    border-radius: 6px;
+    margin-bottom: 6px;
+  }
+  .title {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1.3;
+    word-break: keep-all;
+  }
+  .desc {
+    font-size: 11.5px;
+    color: var(--sub);
+    margin-top: 4px;
+    line-height: 1.35;
+  }
+  .card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-top: 10px;
+    padding-top: 9px;
+    border-top: 1px solid var(--soft);
+  }
+  .price {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .btn-go {
+    width: 100%;
+    min-height: 38px;
+    padding: 0 11px;
+    border-radius: 10px;
+    background: var(--dark);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-go.muted {
+    background: #E2E8F0;
+    color: #475569;
+  }
+  .btn-edit-item {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: rgba(15, 23, 42, 0.82);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 5px 9px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .add-bar {
+    display: none;
+    margin-bottom: 12px;
+  }
+  body.edit-mode .add-bar { display: flex; gap: 8px; }
+  .add-btn {
+    flex: 1;
+    min-height: 46px;
+    border-radius: 14px;
+    border: 2px dashed #65A30D;
+    background: #F7FEE7;
+    color: #3F6212;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .ref-bar {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    background: rgba(15, 23, 42, 0.96);
+    backdrop-filter: blur(10px);
+    color: #fff;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    z-index: 20;
+  }
+  .ref-note {
+    max-width: 1040px;
+    margin: 0 auto 6px;
+    font-size: 10.5px;
+    line-height: 1.35;
+    color: rgba(255, 255, 255, 0.62);
+    letter-spacing: -0.01em;
+    word-break: keep-all;
+    text-align: center;
+  }
+  .ref-inner {
+    max-width: 1040px;
+    margin: 0 auto;
+    display: flex;
+    gap: 8px;
+  }
+  .ref-pill {
+    flex: 1;
+    min-height: 44px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(199, 245, 73, 0.35);
+    color: #fff;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  .ref-pill b { color: var(--lime); font-weight: 800; user-select: all; -webkit-user-select: all; }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(118px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(16px);
+    background: #0F172A;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.2s ease;
+    z-index: 50;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 40;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    width: 100%;
+    max-width: 520px;
+    background: #fff;
+    border-radius: 22px 22px 0 0;
+    padding: 20px 18px calc(24px + env(safe-area-inset-bottom));
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  @media (min-width: 600px) {
+    .modal-bg { align-items: center; }
+    .modal { border-radius: 22px; }
+  }
+  .modal h3 { font-size: 17px; font-weight: 800; margin-bottom: 14px; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; font-weight: 700; color: var(--sub); margin-bottom: 5px; }
+  .field input, .field select {
+    width: 100%;
+    height: 44px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    padding: 0 12px;
+    font-family: inherit;
+    font-size: 14px;
+    background: #fff;
+    color: var(--text);
+  }
+  .modal-actions { display: flex; gap: 8px; margin-top: 16px; }
+  .modal-actions button {
+    flex: 1;
+    height: 46px;
+    border-radius: 12px;
+    border: none;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .btn-save { background: var(--dark); color: #fff; }
+  .btn-cancel { background: var(--soft); color: var(--sub); }
+  .btn-del { background: #FEE2E2; color: var(--danger); max-width: 84px; }
+  .empty { grid-column: 1 / -1; text-align: center; padding: 48px 16px; color: var(--sub); font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="header">
+    <div>
+      <div class="brand-title">퇴근했엉 장비 스토어</div>
+      <div class="brand-sub" id="subSummary">전기자전거 배달 실사용 21종 링크 모음</div>
+    </div>
+    <button type="button" class="edit-toggle" id="editToggleBtn" style="display:none">+ 추가/편집</button>
+  </header>
+
+  <div class="disclosure">이 페이지는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</div>
+
+  <div class="add-bar">
+    <button type="button" class="add-btn" id="openAddBtn">+ 새 상품 · 링크 추가하기</button>
+  </div>
+
+  <div class="starter-tip" id="starterTipBanner">
+    <span>💡 처음 시작하신다면 <b>슬릭DX·토투62L·거치대·전조등</b>부터 시작해 보세요!</span>
+    <span class="starter-tip-btn">6종 보기</span>
+  </div>
+  <div class="search-wrap">
+    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input type="search" class="search-input" id="searchInput" placeholder="장비 이름 검색 (예: 슬릭DX, 거치대, 헬멧, 보조배터리)">
+  </div>
+
+  <div class="tabs" id="catTabs">
+    <button type="button" class="tab active" data-cat="전체">전체</button>
+    <button type="button" class="tab" data-cat="__starter__">⚡ 입문 필수 6종</button>
+    <button type="button" class="tab" data-cat="전기자전거 &amp; 핸들">전기자전거 &amp; 핸들</button>
+    <button type="button" class="tab" data-cat="배달가방 &amp; 수납">배달가방 &amp; 수납</button>
+    <button type="button" class="tab" data-cat="헬멧 &amp; 복장">헬멧 &amp; 복장</button>
+    <button type="button" class="tab" data-cat="안전 &amp; 전자기기">안전 &amp; 전자기기</button>
+  </div>
+
+  <main class="grid" id="productGrid">
+    <article class="card" data-starter="1" data-cat="전기자전거 &amp; 핸들" data-search="이지베이션 슬릭 dx 48v 20ah · 조립 완료 출고 전기자전거 전기자전거 &amp; 핸들">
+      <div class="thumb"><span class="badge-best">🔥 강추</span><img src="imgs/ebike.jpg" alt="이지베이션 슬릭 DX"></div>
+      <div class="body">
+        <span class="tag">전기자전거</span>
+        <div class="title">이지베이션 슬릭 DX</div>
+        <div class="desc">48V 20Ah · 조립 완료 출고</div>
+        <div class="card-foot">
+          <a class="btn-go" href="https://link.coupang.com/a/jyPVYF259w" target="_blank" rel="noopener noreferrer">보러가기</a>
+        </div>
+      </div>
+    </article>
+    <article class="card" data-starter="1" data-cat="전기자전거 &amp; 핸들" data-search="백케이 자석 거치대 고속 주행 흔들림 방지 자석 거치대 전기자전거 &amp; 핸들">
+      <div class="thumb"><span class="badge-best">🔥 강추</span><img src="imgs/mount.jpg" alt="백케이 자석 거치대"></div>
+      <div class="body">
+        <span class="tag">자석 거치대</span>
+        <div class="title">백케이 자석 거치대</div>
+        <div class="desc">고속 주행 흔들림 방지</div>
+        <div class="card-foot">
+          <a class="btn-go" href="https://link.coupang.com/a/jyQAYOwUa4" target="_blank" rel="noopener noreferrer">보러가기</a>
+        </div>
+      </div>
+    </article>
+    <article class="card" data-starter="1" data-cat="배달가방 &amp; 수납" data-search="토투 2세대 62l 고정틀 짐받이 흔들림 없는 장착 고정틀 배달가방 &amp; 수납">
+      <div class="thumb"><span class="badge-best">🔥 강추</span><img src="imgs/frame62.jpg" alt="토투 2세대 62L 고정틀"></div>
+      <div class="body">
+        <span class="tag">고정틀</span>
+        <div class="title">토투 2세대 62L 고정틀</div>
+        <div class="desc">짐받이 흔들림 없는 장착</div>
+        <div class="card-foot">
+          <a class="btn-go" href="https://link.coupang.com/a/jyP587qAzA" target="_blank" rel="noopener noreferrer">보러가기</a>
+        </div>
+      </div>
+    </article>
+    <article class="card" data-starter="1" data-cat="배달가방 &amp; 수납" data-search="토투 62l 세트 (자석 파티션+밑판) 라지 피자 적재 · 풀구성 배달가방 배달가방 &amp; 수납">
+      <div class="thumb"><span class="badge-best">🔥 강추</span><img src="imgs/bag62.jpg" alt="토투 62L 세트 (자석 파티션+밑판)"></div>
+      <div class="body">
+        <span class="tag">배달가방</span>
+        <div class="title">토투 62L 세트 (자석 파티션+밑판)</div>
+        <div class="desc">라지 피자 적재 · 풀구성</div>
+        <div class="card-foot">
+          <a class="btn-go" href="https://link.coupang.com/a/jyP7O9Om5Y" target="_blank" rel="noopener noreferrer">보러가기</a>
+        </div>
+      </div>
+    </article>
+    <article class="card" data-starter="1" data-cat="배달가방 &amp; 수납" data-search="토투 추가 자석 파티션 1세트 음료·국물 흔들림 분리 파티션 배달가방 &amp; 수납">
+      <div class="thumb"><span class="badge-best">🔥 강추</span><img src="imgs/partition.jpg" alt="토투 추가 자석 파티션 1세트"></div>
+      <div class="body">
+        <span class="tag">파티션</span>
+        <div class="title">토투 추가 자석 파티션 1세트</div>
+        <div class="desc">음료·국물 흔들림 분리</div>
+        <div class="card-foot">
+          <a class="btn-go" href="https://link.coupang.com/a/jyU6Fa9fQi" target="_blank" rel="noopener noreferrer">보러가기</a>
+        </div>
+      </div>
+    </article>
+    <article class="card" data-starter="1" data-cat="안전 &amp; 전자기기" data-search="트레벨로 문빔 1600루멘 야간 골목길 밝은 전방 시야 전조등 안전 &amp; 전자기기">
+      <div class="thumb"><span class="badge-best">🔥 강추</span><img src="imgs/headlight.jpg" alt="트레벨로 문빔 1600루멘"></div>
+      <div class="body">
+        <span class="tag">전조등</span>
+        <div class="title">트레벨로 문빔 1600루멘</div>
+        <div class="desc">야간 골목길 밝은 전방 시야</div>
+        <div class="card-foot">
+          <a class="btn-go" href="https://link.coupang.com/a/jyQkaMMOc0" target="_blank" rel="noopener noreferrer">보러가기</a>
+        </div>
+      </div>
+    </article>
+    <article class="card" data-cat="전기자전거 &amp; 핸들" data-search="까도사 젤안장 장시간 주행 엉덩이 보호 안장 전기자전거 &amp; 핸들">
+      <div class="thumb"><img src="imgs/saddle.jpg" alt="까도사 젤안장"></div>
+      <div class="body">
+        <span class="tag">안장</span>
+        <div class="title">까도사 젤안장</div>
+        <div class="desc">장시간 주행 엉덩이 보호</div>
+        <div class="card-foot">
+          <a class="btn-go" href="https://link.coupang.com/a/jyP2YAaH6q" target="_blank" rel="noopener noreferrer">보러가기</a>
+        </div>
+      </div>
+    </article>
+    <article class="card" data-cat="전기자전거 &amp; 핸들" data-search="디노브 사이드미러 와이드형 후방 시야 확보 사이드미러 전기자전거 &amp; 핸들">
+      <div class="thumb"><img src="imgs/mirror.jpg" alt="디노브 사이드미러"></div>
+      <div class="body">
+        <span class="tag">사이드미러</span>
+        <div class="title">디노브 사이드미러</div>
+        <div class="desc">와이드형 후방 시야 확보</div>
+        <div class="card-foot">
+          <a class="btn-go" href="https://link.coupang.com/a/jyP0fPueYe" target="_blank" rel="noopener noreferrer">보러가기</a>
+        </div>
+      </div>
+    </article>
+    <article class="card" data-cat="전기자전거 &amp; 핸들" data-search="락브로스 핸들 확장바 조명·거치대 공간 확보 핸들 확장바 전기자전거 &amp; 핸들">
+      <div class="thumb"><img src="imgs/bar.jpg" alt="락브로스 핸들 확장바"></div>
+      <div class="body">
+        <span class="tag">핸들 확장바</span>
+        <div class="title">락브로스 핸들 확장바</div>
+        <div class="desc">조명·거치대 공간 확보</div>
+        <div class="card-foot">
+          <a class="btn-go" href="https://link.coupang.com/a/jyQr5j2KI0" target="_blank" rel="noopener noreferrer">보러가기</a>
+        </div>
+      </div>
+    </article>
+    <article class="card" data-cat="전기자전거 &amp; 핸들" data-search="프로펠러 돼지 오늘도 열심히 돌아가는 포인트 핸들 소품 전기자전거 &amp; 핸들">
+      <div class="thumb"><img src="imgs/pig.jpg" alt="프로펠러 돼지"></div>
+      <div class="body">
+        <span class="tag">핸들 소품</span>
+        <div class="title">프로펠러 돼지</div>
+        <div class="desc">오늘도 열심히 돌아가는 포인트</div>
+        <div class="card-foot">
+          <a class="btn-go" href="https://link.coupang.com/a/jyQFSXRaiy" target="_blank" rel="noopener noreferrer">보러가기</a>
+        </div>
+      </div>
+    </article>
+    <article class="card" data-cat="배달가방 &amp; 수납" data-search="벨로우 배달가방 led 직부등 야간 픽업 내부 시야 확보 내부 조명 배달가방 &amp; 수납">
+      <div class="thumb"><img src="imgs/bagled.jpg" alt="벨로우 배달가방 LED 직부등"></div>
+      <div class="body">
+        <span class="tag">내부 조명</span>
+        <div class="title">벨로우 배달가방 LED 직부등</div>
+        <div class="desc">야간 픽업 내부 시야 확보</div>
+        <div class="card-foot">
+          <a class="btn-go" href="https://link.coupang.com/a/jyREF6Vclg" target="_blank" rel="noopener noreferrer">보러가기</a>
+        </div>
+      </div>
+    </article>
+    <article class="card" data-cat="배달가방 &amp; 수납" data-search="라르고 수납 사이드백 보조배터리·장갑 상시 수납 사이드백 배달가방 &amp; 수납">
+      <div class="thumb"><img src="imgs/sidebag.jpg" alt="라르고 수납 사이드백"></div>
+      <div class="body">
+        <span class="tag">사이드백</span>
+        <div class="title">라르고 수납 사이드백</div>
+        <div class="desc">보조배터리·장갑 상시 수납</div>
+        <div class="card-foot">
+          <a class="btn-go" href="https://link.coupang.com/a/jyP1tpLE7w" target="_blank" rel="noopener noreferrer">보러가기</a>
+        </div>
+      </div>
+    </article>
+    <article class="card" data-cat="배달가방 &amp; 수납" data-search="라이포잇 다용도 회전 고리 봉투·음료 걸이 간편 고정 회전 고리 배달가방 &amp; 수납">
+      <div class="thumb"><img src="imgs/hook.jpg" alt="라이포잇 다용도 회전 고리"></div>
+      <div class="body">
+        <span class="tag">회전 고리</span>
+        <div class="title">라이포잇 다용도 회전 고리</div>
+        <div class="desc">봉투·음료 걸이 간편 고정</div>
+        <div class="card-foot">
+          <a class="btn-go" href="https://link.coupang.com/a/jyQpZC6EvI" target="_blank" rel="noopener noreferrer">보러가기</a>
+        </div>
+      </div>
+    </article>
+    <article class="card" data-cat="헬멧 &amp; 복장" data-search="베이카 vh-1 블루투스 헬멧 통화·내비 음성 안내 연동 헬멧 헬멧 &amp; 복장">
+      <div class="thumb"><img src="imgs/helmet.jpg" alt="베이카 VH-1 블루투스 헬멧"></div>
+      <div class="body">
+        <span class="tag">헬멧</span>
+        <div class="title">베이카 VH-1 블루투스 헬멧</div>
+        <div class="desc">통화·내비 음성 안내 연동</div>
+        <div class="card-foot">
+          <a class="btn-go" href="https://link.coupang.com/a/jyQagMT0mq" target="_blank" rel="noopener noreferrer">보러가기</a>
+        </div>
+      </div>
+    </article>
+    <article class="card" data-cat="헬멧 &amp; 복장" data-search="제트지엠 배달 자석 조끼 야간 반사 · 폰 자석 부착 자석 조끼 헬멧 &amp; 복장">
+      <div class="thumb"><img src="imgs/vest.jpg" alt="제트지엠 배달 자석 조끼"></div>
+      <div class="body">
+        <span class="tag">자석 조끼</span>
+        <div class="title">제트지엠 배달 자석 조끼</div>
+        <div class="desc">야간 반사 · 폰 자석 부착</div>
+        <div class="card-foot">
+          <a class="btn-go" href="https://link.coupang.com/a/jyQJYVS0PY" target="_blank" rel="noopener noreferrer">보러가기</a>
+        </div>
+      </div>
+    </article>
+    <article class="card" data-cat="헬멧 &amp; 복장" data-search="디블리 방한 핸들토시 겨울 주행 손 시림 차단 방한 토시 헬멧 &amp; 복장">
+      <div class="thumb"><img src="imgs/tosi.jpg" alt="디블리 방한 핸들토시"></div>
+      <div class="body">
+        <span class="tag">방한 토시</span>
+        <div class="title">디블리 방한 핸들토시</div>
+        <div class="desc">겨울 주행 손 시림 차단</div>
+        <div class="card-foot">
+          <a class="btn-go" href="https://link.coupang.com/a/jyQhaxgC4a" target="_blank" rel="noopener noreferrer">보러가기</a>
+        </div>
+      </div>
+    </article>
+    <article class="card" data-cat="헬멧 &amp; 복장" data-search="슈퍼카미트 방수 방한부츠 눈·비 젖음 없는 겨울 주행 방한화 헬멧 &amp; 복장">
+      <div class="thumb"><img src="imgs/boot.jpg" alt="슈퍼카미트 방수 방한부츠"></div>
+      <div class="body">
+        <span class="tag">방한화</span>
+        <div class="title">슈퍼카미트 방수 방한부츠</div>
+        <div class="desc">눈·비 젖음 없는 겨울 주행</div>
+        <div class="card-foot">
+          <a class="btn-go" href="https://link.coupang.com/a/jApefiac0a" target="_blank" rel="noopener noreferrer">보러가기</a>
+        </div>
+      </div>
+    </article>
+    <article class="card" data-cat="안전 &amp; 전자기기" data-search="뇌울림 3.0 도난방지 경보기 진동 감지 대음량 경보 경보기 안전 &amp; 전자기기">
+      <div class="thumb"><img src="imgs/alarm.jpg" alt="뇌울림 3.0 도난방지 경보기"></div>
+      <div class="body">
+        <span class="tag">경보기</span>
+        <div class="title">뇌울림 3.0 도난방지 경보기</div>
+        <div class="desc">진동 감지 대음량 경보</div>
+        <div class="card-foot">
+          <a class="btn-go" href="https://link.coupang.com/a/jyQnBRiRTE" target="_blank" rel="noopener noreferrer">보러가기</a>
+        </div>
+      </div>
+    </article>
+    <article class="card" data-cat="안전 &amp; 전자기기" data-search="갤럭시 스마트태그2 실시간 위치 확인 분실 대비 위치추적 안전 &amp; 전자기기">
+      <div class="thumb"><img src="imgs/smarttag.jpg" alt="갤럭시 스마트태그2"></div>
+      <div class="body">
+        <span class="tag">위치추적</span>
+        <div class="title">갤럭시 스마트태그2</div>
+        <div class="desc">실시간 위치 확인 분실 대비</div>
+        <div class="card-foot">
+          <a class="btn-go" href="https://link.coupang.com/a/jyQb8fuYpM" target="_blank" rel="noopener noreferrer">보러가기</a>
+        </div>
+      </div>
+    </article>
+    <article class="card" data-cat="안전 &amp; 전자기기" data-search="유니콘 50,000mah 대용량 장시간 풀타임 배달 충전 보조배터리 안전 &amp; 전자기기">
+      <div class="thumb"><img src="imgs/powerbank.jpg" alt="유니콘 50,000mAh 대용량"></div>
+      <div class="body">
+        <span class="tag">보조배터리</span>
+        <div class="title">유니콘 50,000mAh 대용량</div>
+        <div class="desc">장시간 풀타임 배달 충전</div>
+        <div class="card-foot">
+          <a class="btn-go" href="https://link.coupang.com/a/jyPXOG7pue" target="_blank" rel="noopener noreferrer">보러가기</a>
+        </div>
+      </div>
+    </article>
+    <article class="card" data-cat="안전 &amp; 전자기기" data-search="휴대용 무선 타이어 에어펌프 언제든 즉석 공기압 보충 에어펌프 안전 &amp; 전자기기">
+      <div class="thumb"><img src="imgs/pump.jpg" alt="휴대용 무선 타이어 에어펌프"></div>
+      <div class="body">
+        <span class="tag">에어펌프</span>
+        <div class="title">휴대용 무선 타이어 에어펌프</div>
+        <div class="desc">언제든 즉석 공기압 보충</div>
+        <div class="card-foot">
+          <a class="btn-go" href="https://link.coupang.com/a/jAo92PuL1N" target="_blank" rel="noopener noreferrer">보러가기</a>
+        </div>
+      </div>
+    </article>
+  </main>
+</div>
+
+<div class="ref-bar">
+  <div class="ref-note">※ 추천인 혜택은 각 플랫폼의 이벤트 및 지급 조건에 따라 달라질 수 있으며, 추천인에게도 혜택이 제공될 수 있습니다.</div>
+  <div class="ref-inner">
+    <div class="ref-pill" data-label="배민" data-code="asw2952">배민 추천 <b>asw2952</b></div>
+    <div class="ref-pill" data-label="쿠팡" data-code="1CAK9WG6">쿠팡 추천 <b>1CAK9WG6</b></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <h3 id="modalTitle">상품 링크 편집</h3>
+    <div class="field">
+      <label>카테고리</label>
+      <select id="fCat">
+        <option value="전기자전거 &amp; 핸들">전기자전거 &amp; 핸들</option>
+        <option value="배달가방 &amp; 수납">배달가방 &amp; 수납</option>
+        <option value="헬멧 &amp; 복장">헬멧 &amp; 복장</option>
+        <option value="안전 &amp; 전자기기">안전 &amp; 전자기기</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>제품명</label>
+      <input type="text" id="fName" placeholder="예: 이지베이션 슬릭DX 48V 20Ah">
+    </div>
+    <div class="field">
+      <label>한 줄 설명</label>
+      <input type="text" id="fDesc" placeholder="예: 조립 출고 · 실주행 60km+">
+    </div>
+    <div class="field">
+      <label>가격대</label>
+      <input type="text" id="fPrice" placeholder="예: 169.5만 / 3.5만">
+    </div>
+    <div class="field">
+      <label>구매 링크 (쿠팡파트너스 등 URL)</label>
+      <input type="url" id="fUrl" placeholder="https://link.coupang.com/...">
+    </div>
+    <div class="field">
+      <label>상품 사진 업로드 (선택 · 쿠팡 캡처/사진)</label>
+      <input type="file" id="fImgFile" accept="image/*" style="padding-top:9px;">
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn-del" id="btnDelItem" style="display:none;">삭제</button>
+      <button type="button" class="btn-cancel" id="btnCancelModal">취소</button>
+      <button type="button" class="btn-save" id="btnSaveModal">저장하기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentCat = "전체";
+let searchTerm = "";
+
+function applyFilter() {
+  const q = searchTerm.trim().toLowerCase();
+  const cards = document.querySelectorAll("#productGrid .card");
+  cards.forEach(card => {
+    const okCat = currentCat === "전체"
+      || (currentCat === "__starter__" && card.dataset.starter === "1")
+      || card.dataset.cat === currentCat;
+    const okQ = !q || (card.dataset.search || "").includes(q);
+    card.style.display = (okCat && okQ) ? "" : "none";
+  });
+}
+
+function selectTab(cat) {
+  document.querySelectorAll("#catTabs .tab").forEach(t => {
+    t.classList.toggle("active", t.dataset.cat === cat);
+  });
+  currentCat = cat;
+  applyFilter();
+}
+
+document.getElementById("catTabs").addEventListener("click", (e) => {
+  const btn = e.target.closest(".tab");
+  if (!btn) return;
+  selectTab(btn.dataset.cat);
+});
+
+document.getElementById("starterTipBanner").addEventListener("click", () => {
+  selectTab("__starter__");
+});
+
+document.getElementById("searchInput").addEventListener("input", (e) => {
+  searchTerm = e.target.value;
+  applyFilter();
+});
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => t.classList.remove("show"), 2400);
+}
+
+function copyText(text) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.setAttribute("readonly", "");
+  ta.style.position = "fixed";
+  ta.style.top = "-9999px";
+  ta.style.left = "-9999px";
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  ta.setSelectionRange(0, text.length);
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+  document.body.removeChild(ta);
+  return ok;
+}
+
+document.querySelectorAll(".ref-pill").forEach(pill => {
+  pill.addEventListener("click", () => {
+    const label = pill.dataset.label || "";
+    const code = pill.dataset.code || "";
+    if (copyText(code)) {
+      showToast(label + " 추천인 코드(" + code + ") 복사완료!");
+    } else {
+      showToast(label + " 코드(" + code + ")를 길게 눌러 복사해 주세요!");
+    }
+  });
+});
+</script>
+</body>
+</html>
